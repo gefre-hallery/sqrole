@@ -1,0 +1,8 @@
+{
+  "name": "Learning Scroll",
+  "short_name": "Learning Scroll",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0c0b09",
+  "theme_color": "#0c0b09"
+}

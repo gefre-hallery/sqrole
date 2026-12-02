@@ -1,8 +1,22 @@
 {
-  "name": "Learning Scroll",
-  "short_name": "Learning Scroll",
+  "name": "GEFRE - ACADEMY",
+  "short_name": "GEFRE - ACADEMY",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0c0b09",
-  "theme_color": "#0c0b09"
+  "theme_color": "#0c0b09",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230c0b09'/%3E%3Crect x='10' y='10' width='172' height='172' rx='32' fill='none' stroke='%23e6b85c' stroke-width='4'/%3E%3Cpolygon points='76,58 136,96 76,134' fill='%23ffd479'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='104' fill='%230c0b09'/%3E%3Crect x='24' y='24' width='464' height='464' rx='84' fill='none' stroke='%23e6b85c' stroke-width='10'/%3E%3Cpolygon points='202,154 364,256 202,358' fill='%23ffd479'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }

@@ -2,30 +2,38 @@
 <html lang="ka">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0c0b09" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="mobile-web-app-capable" content="yes" />
-<link rel="manifest" href="manifest.json" />
-  <title>Learning Scroll</title>
+  <link rel="manifest" href="manifest.json" />
+  <title>GEFRE - ACADEMY</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- ზედა პანელი: სათაური, Auto სქროლი და კატეგორიების გვერდული სქროლი -->
+    <!-- ზედა პანელი: სათაური (მთავარი ლინკი), Auto სქროლი, ავტორიზაცია/ადმინი და კატეგორიები -->
     <header class="top-bar">
       <div class="brand-row">
-        <h1 class="brand-title">GeFRe HalleRY (ACADEMY)</h1>
-        <button id="autoScrollBtn" class="chip-btn" type="button" title="ავტომატური სქროლი">
-          Auto: OFF
-        </button>
+        <h1 class="brand-heading">
+          <a href="#all" id="brandHomeLink" class="brand-title" title="მთავარ გვერდზე დაბრუნება (Stream • All)">
+            GEFRE - ACADEMY
+          </a>
+        </h1>
+        <div class="brand-actions">
+          <button id="autoScrollBtn" class="chip-btn" type="button" title="ავტომატური სქროლი">
+            Auto: OFF
+          </button>
+          <button id="authMenuBtn" class="chip-btn auth-chip-btn" type="button" title="ანგარიში და ადმინის მენიუ">
+            🔒 შესვლა
+          </button>
+        </div>
       </div>
 
       <div class="category-row">
         <div id="categoryBar" class="category-bar" aria-label="კატეგორიები"></div>
-        <button id="addCategoryBtn" class="add-cat-btn" type="button" title="ახალი კატეგორიის დამატება">
+        <button id="addCategoryBtn" class="add-cat-btn hidden" type="button" title="ახალი კატეგორიის დამატება (Admin)">
           +
         </button>
       </div>
@@ -42,13 +50,16 @@
           type="search"
           class="text-input"
           placeholder="მოძებნე შენახულებში ან ჩანიშვნებში..."
-       />
+        />
         <div id="savedFilterLabel" class="takeaway-status" style="margin-top: 6px;"></div>
-       </div>
-       <div id="savedList" class="saved-list"></div>
-     </section>
+      </div>
+      <div id="savedList" class="saved-list"></div>
+    </section>
 
-    <!-- ქვედა ნავიგაციის პანელი: Stream / Saved / + Add Video -->
+    <!-- გაზიარების ბმულის კოპირების შეტყობინება -->
+    <div id="shareToast" class="share-toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- ქვედა ნავიგაციის პანელი: Stream / Saved / დინამიური მთავარი ღილაკი -->
     <footer class="bottom-bar">
       <nav class="nav-tabs" aria-label="მთავარი ნავიგაცია">
         <button id="tabStream" class="tab-btn active" type="button">Stream</button>
@@ -57,13 +68,114 @@
         </button>
       </nav>
 
-      <button id="openAddModalBtn" class="primary-btn" type="button">
-        + Add Video
+      <button id="bottomActionBtn" class="primary-btn" type="button">
+        ☆ ვიდეოს შენახვა
       </button>
     </footer>
   </div>
 
-  <!-- ახალი ვიდეოს დამატების მოდალური ფანჯარა -->
+  <!-- ვიდეოს შენახვისა და ჩანიშვნის მოდალური ფანჯარა (მომხმარებლებისთვის) -->
+  <div id="saveVideoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="saveModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="saveModalTitle">ვიდეოს შენახვა</h2>
+        <button id="closeSaveModalBtn" class="icon-btn" type="button" aria-label="დახურვა">✕</button>
+      </div>
+
+      <form id="saveVideoForm" class="modal-form">
+        <div id="saveModalVideoPreview" class="save-video-preview"></div>
+
+        <label class="field-group">
+          <span>ჩანიშვნა ან საკვანძო სიტყვა საძიებლად (არასავალდებულო)</span>
+          <textarea
+            id="saveModalNoteInput"
+            rows="3"
+            class="text-input"
+            placeholder="მაგ: მთავარი აზრი, თემა ან საკვანძო სიტყვა, რომ Saved-ში მარტივად მოძებნო..."
+          ></textarea>
+        </label>
+
+        <div class="modal-actions save-modal-actions">
+          <button id="unsaveFromModalBtn" class="danger-btn hidden" type="button">წაშლა Saved-დან</button>
+          <button id="cancelSaveModalBtn" class="secondary-btn" type="button">გაუქმება</button>
+          <button id="confirmSaveVideoBtn" class="primary-btn" type="submit">შენახვა</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ავტორიზაციისა და ადმინის მოდალური ფანჯარა -->
+  <div id="authModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="authModalTitle">ანგარიში</h2>
+        <button id="closeAuthModalBtn" class="icon-btn" type="button" aria-label="დახურვა">✕</button>
+      </div>
+
+      <!-- არაავტორიზებული მდგომარეობა -->
+      <div id="authGuestSection">
+        <div class="auth-mode-tabs">
+          <button id="authTabLogin" class="auth-mode-btn active" type="button">შესვლა</button>
+          <button id="authTabRegister" class="auth-mode-btn" type="button">რეგისტრაცია</button>
+        </div>
+
+        <form id="authForm" class="modal-form">
+          <label id="authEmailField" class="field-group">
+            <span>ელ-ფოსტა</span>
+            <input
+              id="authEmailInput"
+              type="email"
+              class="text-input"
+              placeholder="name@example.com"
+              autocomplete="email"
+              required
+            />
+          </label>
+
+          <label class="field-group">
+            <span id="authPasswordLabel">პაროლი</span>
+            <input
+              id="authPasswordInput"
+              type="password"
+              class="text-input"
+              placeholder="••••••••"
+              autocomplete="current-password"
+              required
+            />
+          </label>
+
+          <p id="authErrorText" class="form-error hidden"></p>
+          <p id="authSuccessText" class="form-success hidden"></p>
+
+          <div class="modal-actions">
+            <button id="cancelAuthModalBtn" class="secondary-btn" type="button">დახურვა</button>
+            <button id="authSubmitBtn" class="primary-btn" type="submit">შესვლა</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ავტორიზებული მდგომარეობა (მომხმარებელი ან ადმინი) -->
+      <div id="authUserSection" class="hidden">
+        <div class="account-info-card">
+          <div id="authUserRoleBadge" class="category-pill">👤 მომხმარებელი</div>
+          <div id="authUserEmail" class="account-email"></div>
+        </div>
+
+        <!-- მხოლოდ ადმინისთვის: კატეგორიების მართვა -->
+        <div id="adminCategoryManager" class="admin-panel-box hidden">
+          <div class="admin-panel-title">კატეგორიების მართვა</div>
+          <div id="adminCategoryList" class="admin-cat-list"></div>
+        </div>
+
+        <div class="modal-actions" style="margin-top: 14px;">
+          <button id="closeAccountDoneBtn" class="secondary-btn" type="button">დახურვა</button>
+          <button id="logoutBtn" class="danger-btn" type="button">გასვლა</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ახალი ვიდეოს დამატების მოდალური ფანჯარა (მხოლოდ ადმინისთვის) -->
   <div id="addVideoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-card">
       <div class="modal-header">
@@ -89,12 +201,12 @@
         </label>
 
         <label class="field-group">
-          <span>ვიდეოს ბმული (YouTube, Google Drive ან .mp4)</span>
+          <span>ვიდეოს ბმული (Google Drive ან .mp4)</span>
           <input
             id="videoUrlInput"
             type="url"
             class="text-input"
-            placeholder="https://youtube.com/... ან https://drive.google.com/..."
+            placeholder="https://drive.google.com/... ან https://.../video.mp4"
           />
         </label>
 
@@ -125,6 +237,50 @@
         <div class="modal-actions">
           <button id="cancelAddModalBtn" class="secondary-btn" type="button">გაუქმება</button>
           <button id="submitVideoBtn" class="primary-btn" type="submit">შენახვა ფიდში</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ვიდეოს რედაქტირების მოდალური ფანჯარა (მხოლოდ ადმინისთვის) -->
+  <div id="editVideoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="editModalTitle">ვიდეოს რედაქტირება</h2>
+        <button id="closeEditModalBtn" class="icon-btn" type="button" aria-label="დახურვა">✕</button>
+      </div>
+
+      <form id="editVideoForm" class="modal-form">
+        <label class="field-group">
+          <span>სათაური</span>
+          <input
+            id="editVideoTitleInput"
+            type="text"
+            class="text-input"
+            required
+          />
+        </label>
+
+        <label class="field-group">
+          <span>კატეგორია</span>
+          <select id="editVideoCategorySelect" class="text-input"></select>
+        </label>
+
+        <label class="field-group">
+          <span>საწყისი Key Takeaway / ჩანიშვნა</span>
+          <textarea
+            id="editVideoTakeawayInput"
+            rows="3"
+            class="text-input"
+            placeholder="მოკლე მთავარი აზრი..."
+          ></textarea>
+        </label>
+
+        <p id="editFormErrorText" class="form-error hidden"></p>
+
+        <div class="modal-actions">
+          <button id="cancelEditModalBtn" class="secondary-btn" type="button">გაუქმება</button>
+          <button id="submitEditVideoBtn" class="primary-btn" type="submit">შენახვა</button>
         </div>
       </form>
     </div>

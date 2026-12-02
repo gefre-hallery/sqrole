@@ -107,6 +107,96 @@ const editVideoTakeawayInput = document.getElementById("editVideoTakeawayInput")
 const editFormErrorText = document.getElementById("editFormErrorText");
 const submitEditVideoBtn = document.getElementById("submitEditVideoBtn");
 
+/* PNG აიქონების გენერაცია, რომ Chrome-მა PWA აპლიკაციად დააინსტალიროს */
+function renderPngIconDataUrl(size) {
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return "";
+
+    ctx.fillStyle = "#0c0b09";
+    ctx.fillRect(0, 0, size, size);
+
+    const pad = Math.round(size * 0.06);
+    const radius = Math.round(size * 0.16);
+    const w = size - pad * 2;
+    const h = size - pad * 2;
+
+    ctx.strokeStyle = "#e6b85c";
+    ctx.lineWidth = Math.max(2, Math.round(size * 0.022));
+    ctx.beginPath();
+    ctx.moveTo(pad + radius, pad);
+    ctx.lineTo(pad + w - radius, pad);
+    ctx.quadraticCurveTo(pad + w, pad, pad + w, pad + radius);
+    ctx.lineTo(pad + w, pad + h - radius);
+    ctx.quadraticCurveTo(pad + w, pad + h, pad + w - radius, pad + h);
+    ctx.lineTo(pad + radius, pad + h);
+    ctx.quadraticCurveTo(pad, pad + h, pad, pad + h - radius);
+    ctx.lineTo(pad, pad + radius);
+    ctx.quadraticCurveTo(pad, pad, pad + radius, pad);
+    ctx.closePath();
+    ctx.stroke();
+
+    ctx.fillStyle = "#ffd479";
+    ctx.beginPath();
+    ctx.moveTo(size * 0.4, size * 0.31);
+    ctx.lineTo(size * 0.71, size * 0.5);
+    ctx.lineTo(size * 0.4, size * 0.69);
+    ctx.closePath();
+    ctx.fill();
+
+    return canvas.toDataURL("image/png");
+  } catch {
+    return "";
+  }
+}
+
+function setupInstallableManifest() {
+  const manifestLink = document.getElementById("appManifestLink");
+  if (!manifestLink) return;
+
+  const icon192 = renderPngIconDataUrl(192);
+  const icon512 = renderPngIconDataUrl(512);
+  if (!icon192 || !icon512) return;
+
+  const appleIcon = document.getElementById("appleTouchIcon");
+  if (appleIcon) {
+    appleIcon.href = icon192;
+  }
+
+  const baseDirUrl = new URL("./", window.location.href).href;
+  const manifestData = {
+    id: baseDirUrl,
+    name: "GEFRE - ACADEMY",
+    short_name: "GEFRE - ACADEMY",
+    start_url: baseDirUrl,
+    scope: baseDirUrl,
+    display: "standalone",
+    background_color: "#0c0b09",
+    theme_color: "#0c0b09",
+    icons: [
+      {
+        src: icon192,
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: icon512,
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "any",
+      },
+    ],
+  };
+
+  manifestLink.href = `data:application/manifest+json;charset=utf-8,${encodeURIComponent(
+    JSON.stringify(manifestData)
+  )}`;
+}
+
 function isYouTubeVideo(videoOrUrl) {
   if (!videoOrUrl) return false;
   if (typeof videoOrUrl === "string") {
@@ -1742,7 +1832,6 @@ function observeSlides(container, selector) {
                 updateSlidePlayIcon();
               })
               .catch(() => {
-                // მობილური ბრაუზერი ბლოკავს ხმით ავტო-გაშვებას -> გადავდივართ უხმო Autoplay-ზე
                 if (!vid.muted) {
                   isGlobalMuted = true;
                   vid.muted = true;
@@ -2439,6 +2528,8 @@ addVideoForm.addEventListener("submit", async (e) => {
 
 /* საწყისი ინიციალიზაცია და PWA Service Worker-ის რეგისტრაცია */
 async function initApp() {
+  setupInstallableManifest();
+
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }

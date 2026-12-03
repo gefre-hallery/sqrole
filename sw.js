@@ -1,15 +1,18 @@
-const CACHE_NAME = "gefre-academy-shell-v2";
+const CACHE_NAME = "gefre-academy-shell-v5";
 const SHELL_ASSETS = [
-  "./",
-  "./index.html",
-  "./style.css",
-  "./app.js",
-  "./manifest.json"
+  "/sqrole/",
+  "/sqrole/index.html",
+  "/sqrole/style.css",
+  "/sqrole/app.js",
+  "/sqrole/icon-192.png",
+  "/sqrole/icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_ASSETS))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.allSettled(SHELL_ASSETS.map((url) => cache.add(url)))
+    )
   );
   self.skipWaiting();
 });

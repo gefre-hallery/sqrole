@@ -2530,8 +2530,8 @@ addVideoForm.addEventListener("submit", async (e) => {
 async function initApp() {
   setupInstallableManifest();
 
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+ if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sqrole/sw.js", { scope: "/sqrole/" }).catch(() => {});
   }
 
   updateRoleUI();
